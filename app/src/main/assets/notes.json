@@ -1,0 +1,117 @@
+{
+  "categories": [
+    {
+      "id": 0,
+      "name": "backward"
+    },
+    {
+      "id": 1,
+      "name": "clockwise"
+    },
+    {
+      "id": 2,
+      "name": "digit_0"
+    },
+    {
+      "id": 3,
+      "name": "digit_1"
+    },
+    {
+      "id": 4,
+      "name": "digit_2"
+    },
+    {
+      "id": 5,
+      "name": "digit_3"
+    },
+    {
+      "id": 6,
+      "name": "digit_4"
+    },
+    {
+      "id": 7,
+      "name": "digit_5"
+    },
+    {
+      "id": 8,
+      "name": "digit_6"
+    },
+    {
+      "id": 9,
+      "name": "digit_7"
+    },
+    {
+      "id": 10,
+      "name": "digit_8"
+    },
+    {
+      "id": 11,
+      "name": "digit_9"
+    },
+    {
+      "id": 12,
+      "name": "meter_id"
+    },
+    {
+      "id": 13,
+      "name": "mn_0"
+    },
+    {
+      "id": 14,
+      "name": "mn_1"
+    },
+    {
+      "id": 15,
+      "name": "mn_2"
+    },
+    {
+      "id": 16,
+      "name": "mn_3"
+    },
+    {
+      "id": 17,
+      "name": "mn_4"
+    },
+    {
+      "id": 18,
+      "name": "mn_5"
+    },
+    {
+      "id": 19,
+      "name": "mn_6"
+    },
+    {
+      "id": 20,
+      "name": "mn_7"
+    },
+    {
+      "id": 21,
+      "name": "mn_8"
+    },
+    {
+      "id": 22,
+      "name": "mn_9"
+    },
+    {
+      "id": 23,
+      "name": "panel"
+    },
+    {
+      "id": 24,
+      "name": "pointer"
+    },
+    {
+      "id": 25,
+      "name": "roller"
+    },
+    {
+      "id": 26,
+      "name": "screen"
+    }
+  ],
+  "info": {
+    "year": 2026,
+    "version": "1.0",
+    "contributor": "Label Studio"
+  }
+}

@@ -1,0 +1,41 @@
+# ===== Android Studio / Gradle 產生的檔案（每次編譯都會重建，不用上傳）=====
+.gradle/
+.kotlin/
+build/
+*/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.iml
+
+# 本機設定（含 Android SDK 路徑，每台電腦不同）
+local.properties
+
+# IDE 個人設定（保留少數共用設定）
+.idea/*
+!.idea/codeStyles/
+
+# 簽章金鑰：絕對不能上傳
+*.jks
+*.keystore
+keystore.properties
+
+# ===== 照片與驗證輸出（不公開）=====
+*.jpg
+*.jpeg
+*.png
+!app/src/main/res/**/*.png
+val/
+result/
+bench_fail/
+.bench_cache/
+bench_result.csv
+
+# 誤放在 app/ 根目錄的模型副本（App 用的是 app/src/main/assets/best.onnx）
+app/best.onnx
+
+# 系統檔
+.DS_Store
+Thumbs.db
