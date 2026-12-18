@@ -62,6 +62,12 @@ class MainActivity : AppCompatActivity() {
         findViewById<ImageButton>(R.id.btnCapture).setOnClickListener { takePhoto() }
         findViewById<ImageButton>(R.id.btnFlash).setOnClickListener { toggleFlash() }
         findViewById<ImageButton>(R.id.btnSettings).setOnClickListener { showSettingsDialog() }
+
+        // 第一次開啟時自動顯示使用說明；之後可從設定 →「關於」再打開
+        if (!prefs.getBoolean("about_shown", false)) {
+            showAboutDialog()
+            prefs.edit().putBoolean("about_shown", true).apply()
+        }
     }
 
     // 原本缺這段：第一次安裝授權後不會啟動相機
@@ -327,7 +333,61 @@ class MainActivity : AppCompatActivity() {
             edgeDetector.setConfidenceThreshold(finalVal)
             getSharedPreferences("MeterSettings", MODE_PRIVATE).edit().putFloat("conf_threshold", finalVal).apply()
         }
+        builder.setNeutralButton("關於") { _, _ -> showAboutDialog() }
         builder.show()
+    }
+
+    /** 關於／使用說明：版本、操作方式、限制、授權與原始碼連結 */
+    private fun showAboutDialog() {
+        val version = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+        } catch (e: Exception) { "" }
+
+        val text = """
+            |MeterDetection  v$version
+            |離線讀取五圓盤指針式電表
+            |
+            |【使用方式】
+            |• 將電表的 5 個錶盤完整放進畫面，盡量正對拍攝
+            |• 即時預覽每秒辨識一次，讀數顯示在電表下方
+            |• 按快門以全解析度辨識，結果存到相簿 Pictures/MeterDetection
+            |• 一張圖可同時辨識多個電表，依由上而下、由左而右標上 #1、#2…
+            |• 光線不足可開閃光燈；電表太小時可用縮放拉近
+            |• 一直讀不到時，可在設定調低「辨識門檻」
+            |
+            |【注意】
+            |• 個位指針剛好壓在刻度線上時，讀數可能差 1
+            |• 白色或淺色指針的電表辨識率較低
+            |• 辨識結果僅供參考，請自行核對
+            |• 所有辨識都在手機上完成，照片不會上傳
+            |
+            |【授權】
+            |本程式為自由軟體，以 GNU AGPL-3.0 授權發布。
+            |原始碼：https://github.com/pandaguava/MeterDetection
+            |
+            |模型以 Ultralytics YOLO 訓練（AGPL-3.0）
+            |ONNX Runtime（MIT）
+            |AndroidX CameraX（Apache-2.0）
+            |
+            |Copyright (C) 2026 pandaguava
+        """.trimMargin()
+
+        val pad = (20 * resources.displayMetrics.density).toInt()
+        val tv = TextView(this).apply {
+            setText(text)
+            setTextIsSelectable(true)
+            textSize = 14f
+            setLineSpacing(0f, 1.15f)
+            setPadding(pad, pad / 2, pad, pad / 2)
+        }
+        android.text.util.Linkify.addLinks(tv, android.text.util.Linkify.WEB_URLS)   // 原始碼網址可點
+        val scroll = android.widget.ScrollView(this).apply { addView(tv) }
+
+        android.app.AlertDialog.Builder(this)
+            .setTitle("關於與使用說明")
+            .setView(scroll)
+            .setPositiveButton("確定", null)
+            .show()
     }
 
     private fun toggleFlash() {
