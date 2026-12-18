@@ -7,7 +7,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.example.meterdetection"
+        applicationId = "io.github.pandaguava.meterdetection"
         minSdk = 29
         targetSdk = 37
         versionCode = 1
