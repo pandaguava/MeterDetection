@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">機械式電表辨識</string>
+    <string name="threshold_label">門檻值: %1$.2f</string>
 </resources>

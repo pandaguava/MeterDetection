@@ -19,6 +19,10 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withTranslation
+import java.util.Locale
 import java.util.concurrent.ExecutorService
 import kotlin.math.min
 import java.util.concurrent.Executors
@@ -66,7 +70,7 @@ class MainActivity : AppCompatActivity() {
         // 第一次開啟時自動顯示使用說明；之後可從設定 →「關於」再打開
         if (!prefs.getBoolean("about_shown", false)) {
             showAboutDialog()
-            prefs.edit().putBoolean("about_shown", true).apply()
+            prefs.edit { putBoolean("about_shown", true) }
         }
     }
 
@@ -202,7 +206,7 @@ class MainActivity : AppCompatActivity() {
                 val plane = image.planes[0]
                 val strideW = plane.rowStride / plane.pixelStride
                 val buffer = plane.buffer.apply { rewind() }
-                val tmp = Bitmap.createBitmap(strideW, image.height, Bitmap.Config.ARGB_8888)
+                val tmp = createBitmap(strideW, image.height)   // 預設 ARGB_8888
                 tmp.copyPixelsFromBuffer(buffer)
                 if (strideW == image.width) tmp
                 else Bitmap.createBitmap(tmp, 0, 0, image.width, image.height)
@@ -275,11 +279,10 @@ class MainActivity : AppCompatActivity() {
                 else -> Color.TRANSPARENT
             }
             if (boxPaint.color != Color.TRANSPARENT) {
-                canvas.save()
-                canvas.translate(res.x, res.y)
-                canvas.rotate(Math.toDegrees(res.angle.toDouble()).toFloat())
-                canvas.drawRect(RectF(-res.width / 2, -res.height / 2, res.width / 2, res.height / 2), boxPaint)
-                canvas.restore()
+                canvas.withTranslation(res.x, res.y) {
+                    rotate(Math.toDegrees(res.angle.toDouble()).toFloat())
+                    drawRect(RectF(-res.width / 2, -res.height / 2, res.width / 2, res.height / 2), boxPaint)
+                }
             }
         }
 
@@ -314,14 +317,14 @@ class MainActivity : AppCompatActivity() {
         layout.orientation = android.widget.LinearLayout.VERTICAL
         layout.setPadding(60, 40, 60, 40)
         val statusText = TextView(this)
-        statusText.text = "門檻值: ${String.format("%.2f", edgeDetector.getConfidenceThreshold())}"
+        statusText.text = getString(R.string.threshold_label, edgeDetector.getConfidenceThreshold())
         layout.addView(statusText)
         val seekBar = SeekBar(this)
         seekBar.max = 70
         seekBar.progress = Math.round((edgeDetector.getConfidenceThreshold() - 0.2f) * 100)
         seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(s: SeekBar?, progress: Int, fromUser: Boolean) {
-                statusText.text = "門檻值: ${String.format("%.2f", 0.2f + progress / 100.0f)}"
+                statusText.text = getString(R.string.threshold_label, 0.2f + progress / 100.0f)
             }
             override fun onStartTrackingTouch(s: SeekBar?) {}
             override fun onStopTrackingTouch(s: SeekBar?) {}
@@ -331,7 +334,7 @@ class MainActivity : AppCompatActivity() {
         builder.setPositiveButton("確定") { _, _ ->
             val finalVal = 0.2f + (seekBar.progress / 100.0f)
             edgeDetector.setConfidenceThreshold(finalVal)
-            getSharedPreferences("MeterSettings", MODE_PRIVATE).edit().putFloat("conf_threshold", finalVal).apply()
+            getSharedPreferences("MeterSettings", MODE_PRIVATE).edit { putFloat("conf_threshold", finalVal) }
         }
         builder.setNeutralButton("關於") { _, _ -> showAboutDialog() }
         builder.show()
@@ -341,7 +344,7 @@ class MainActivity : AppCompatActivity() {
     private fun showAboutDialog() {
         val version = try {
             packageManager.getPackageInfo(packageName, 0).versionName ?: ""
-        } catch (e: Exception) { "" }
+        } catch (_: Exception) { "" }
 
         val text = """
             |MeterDetection  v$version
@@ -406,9 +409,8 @@ class MainActivity : AppCompatActivity() {
         zoomBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 applyZoom(0.5f + progress / 10.0f)
-                txtZoom.text = String.format("%.1fx", currentZoomRatio)
-                getSharedPreferences("MeterSettings", MODE_PRIVATE).edit()
-                    .putFloat("zoom_ratio", currentZoomRatio).apply()
+                txtZoom.text = String.format(Locale.US, "%.1fx", currentZoomRatio)
+                getSharedPreferences("MeterSettings", MODE_PRIVATE).edit { putFloat("zoom_ratio", currentZoomRatio) }
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
@@ -428,7 +430,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateZoomUI(ratio: Float) {
         findViewById<SeekBar>(R.id.zoomBar).progress = Math.round((ratio - 0.5f) * 10)
-        findViewById<TextView>(R.id.txtZoom).text = String.format("%.1fx", ratio)
+        findViewById<TextView>(R.id.txtZoom).text = String.format(Locale.US, "%.1fx", ratio)
     }
 
     override fun onDestroy() {
